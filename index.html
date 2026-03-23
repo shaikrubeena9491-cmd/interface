@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubeena Hospital - Appointment Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .form-section, .recommendations, .appointments {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .recommendations {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .rec-card {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .rec-card:hover {
+            background: rgba(255,255,255,0.4);
+        }
+        .rec-score {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .appointments table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .appointments th, .appointments td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .appointments th {
+            background: #f4f4f4;
+            font-weight: bold;
+        }
+        .delete-btn {
+            background: #e74c3c;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .container { padding: 10px; }
+            .form-section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Rubeena Hospital</h1>
+            <p>Book Your Appointment Online</p>
+        </header>
+
+        <div class="form-section">
+            <h2>📅 Book Appointment</h2>
+            <div id="status" class="status" style="display: none;"></div>
+            <form id="appointmentForm">
+                <div class="form-group">
+                    <label>Full Name*</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email*</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone*</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Department*</label>
+                    <select id="department" required>
+                        <option value="">Select Department</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="General Medicine">General Medicine</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Preferred Doctor</label>
+                    <input type="text" id="doctor" placeholder="e.g., Dr. Smith">
+                </div>
+                <div class="form-group">
+                    <label>Appointment Date*</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Preferred Time*</label>
+                    <select id="time" required>
+                        <option value="">Select Time</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Symptoms/Reason</label>
+                    <textarea id="symptoms" rows="4" placeholder="Describe your symptoms or reason for visit..."></textarea>
+                </div>
+                <button type="submit">📋 Book Appointment</button>
+            </form>
+        </div>
+
+        <div class="recommendations">
+            <h2>🤖 ML Doctor Recommendations</h2>
+            <div id="recommendations">
+                <p>Enter symptoms above to get personalized recommendations!</p>
+            </div>
+        </div>
+
+        <div class="appointments">
+            <h2>📋 Your Appointments</h2>
+            <div id="appointmentsList">
+                <p>No appointments booked yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class HospitalDB {
+            constructor() {
+                this.dbName = 'RubeenaHospitalDB';
+                this.dbVersion = 1;
+                this.db = null;
+                this.initDB();
+            }
+
+            initDB() {
+                const request = indexedDB.open(this.dbName, this.dbVersion);
+                request.onerror = () => console.error('Database error');
+                request.onsuccess = () => {
+                    this.db = request.result;
+                };
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('appointments')) {
+                        db.createObjectStore('appointments', { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+            }
+
+            async addAppointment(appointment) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['appointments'], 'readwrite');
+                    const store = transaction.objectStore('appointments');
+                    const request = store.add(appointment);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getAppointments() {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['appointments'], 'readonly');
+                    const store = transaction.objectStore('appointments');
+                    const request = store.getAll();
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async deleteAppointment(id) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['appointments'], 'readwrite');
+                    const store = transaction.objectStore('appointments');
+                    const request = store.delete(id);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+        }
+
+        class MLRecommender {
+            constructor() {
+                this.doctorProfiles = {
+                    'Cardiology': [
+                        { name: 'Dr. Ahmed', symptoms: ['chest pain', 'heart', 'palpitation', 'hypertension'] },
+                        { name: 'Dr. Fatima', symptoms: ['arrhythmia', 'valve', 'coronary'] }
+                    ],
+                    'Neurology': [
+                        { name: 'Dr. Khan', symptoms: ['headache', 'migraine', 'seizure', 'dizziness'] },
+                        { name: 'Dr. Ali', symptoms: ['stroke', 'paralysis', 'neuropathy'] }
+                    ],
+                    'Orthopedics': [
+                        { name: 'Dr. Hassan', symptoms: ['fracture', 'joint pain', 'back pain', 'sprain'] },
+                        { name: 'Dr. Sara', symptoms: ['arthritis', 'knee', 'shoulder'] }
+                    ],
+                    'Pediatrics': [
+                        { name: 'Dr. Noor', symptoms: ['fever', 'cough', 'vomiting', 'child'] },
+                        { name: 'Dr. Bilal', symptoms: ['growth', 'vaccination', 'allergy'] }
+                    ],
+                    'Dermatology': [
+                        { name: 'Dr. Layla', symptoms: ['rash', 'acne', 'itching', 'skin'] },
+                        { name: 'Dr. Omar', symptoms: ['eczema', 'psoriasis', 'infection'] }
+                    ],
+                    'General Medicine': [
+                        { name: 'Dr. Rehman', symptoms: ['fever', 'fatigue', 'cold', 'flu'] },
+                        { name: 'Dr. Aisha', symptoms: ['diabetes', 'thyroid', 'checkup'] }
+                    ]
+                };
+            }
+
+            recommend(symptoms, department) {
+                if (!symptoms) return [];
+const symptomWords = symptoms.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                let recommendations = [];
+
+                if (this.doctorProfiles[department]) {
+                    this.doctorProfiles[department].forEach(doctor => {
+                        let score = 0;
+                        doctor.symptoms.forEach(sym => {
+                            symptomWords.forEach(word => {
+                                if (sym.includes(word)) score += 2;
+                            });
+                        });
+                        if (score > 0) {
+                            recommendations.push({ ...doctor, score });
+                        }
+                    });
+                }
+
+                // Add general recommendations based on symptoms
+                Object.values(this.doctorProfiles).flat().forEach(doctor => {
+                    let score = 0;
+                    doctor.symptoms.forEach(sym => {
+                        symptomWords.forEach(word => {
+                            if (sym.includes(word)) score += 1;
+                        });
+                    });
+                    if (score > 0 && !recommendations.some(r => r.name === doctor.name)) {
+                        recommendations.push({ ...doctor, score });
+                    }
+                });
+
+                recommendations.sort((a, b) => b.score - a.score);
+                return recommendations.slice(0, 5);
+            }
+        }
+
+        // Initialize
+        const db = new HospitalDB();
+        const recommender = new MLRecommender();
+        const form = document.getElementById('appointmentForm');
+        const status = document.getElementById('status');
+        const recContainer = document.getElementById('recommendations');
+        const apptsContainer = document.getElementById('appointmentsList');
+
+        // Real-time recommendations
+        const symptomsInput = document.getElementById('symptoms');
+        const departmentSelect = document.getElementById('department');
+        symptomsInput.addEventListener('input', updateRecommendations);
+        departmentSelect.addEventListener('change', updateRecommendations);
+
+        function updateRecommendations() {
+            const symptoms = symptomsInput.value;
+            const department = departmentSelect.value;
+            const recs = recommender.recommend(symptoms, department);
+            if (recs.length === 0) {
+                recContainer.innerHTML = '<p>Enter symptoms to get recommendations!</p>';
+                return;
+            }
+            recContainer.innerHTML = recs.map(rec =>
+                `<div class="rec-card" onclick="selectDoctor('${rec.name}')">
+                    <div><strong>${rec.name}</strong></div>
+                    <div class="rec-score">Score: ${rec.score}/10 ⭐</div>
+                </div>`
+            ).join('');
+        }
+
+        window.selectDoctor = function(doctorName) {
+            document.getElementById('doctor').value = doctorName;
+        };
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const appointment = Object.fromEntries(formData);
+
+            try {
+                await db.addAppointment(appointment);
+                showStatus('Appointment booked successfully!', 'success');
+                form.reset();
+                updateRecommendations();
+                loadAppointments();
+            } catch (err) {
+                showStatus('Error booking appointment: ' + err.message, 'error');
+            }
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 5000);
+        }
+
+        async function loadAppointments() {
+            try {
+                const appointments = await db.getAppointments();
+                if (appointments.length === 0) {
+                    apptsContainer.innerHTML = '<p>No appointments booked yet.</p>';
+                    return;
+                }
+                apptsContainer.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appointments.map(appt => `
+                                <tr>
+                                    <td>${appt.name}</td>
+                                    <td>${appt.department}</td>
+                                    <td>${appt.doctor || 'TBD'}</td>
+                                    <td>${new Date(appt.date).toLocaleDateString()}</td>
+                                    <td>${appt.time}</td>
+                                    <td><button class="delete-btn" onclick="deleteAppointment(${appt.id})">Delete</button></td>
+                                </tr>
+                            `).reverse().join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (err) {
+                apptsContainer.innerHTML = '<p>Error loading appointments.</p>';
+            }
+        }
+
+        window.deleteAppointment = async function(id) {
+            if (confirm('Delete this appointment?')) {
+                try {
+                    await db.deleteAppointment(id);
+                    loadAppointments();
+                    showStatus('Appointment deleted.', 'success');
+                } catch (err) {
+                    showStatus('Error deleting appointment.', 'error');
+                }
+            }
+        };
+
+        // Load existing appointments on start
+        setTimeout(loadAppointments, 100);
+
+        // Set min date to today
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
